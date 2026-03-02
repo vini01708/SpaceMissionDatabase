@@ -1,0 +1,177 @@
+cCLASS Astronaut
+     CLASS FIELDS:
+          missionName (String)
+          missionCode (String)
+          destinationPlanet (String)
+          launchYear (int)
+          successRate (double)
+          manned (boolean)
+          astronauts (array) //object array
+
+    CONTRUCTOR with PARAMETERS
+    IMPORT: pMissionName (String), pMissionCode (String), pDestinationPlanet (String), pLaunchYear (int), pSuccessRate (double), pManned (boolean), pAstronauts (array)
+    EXPORT: none // Contructors never export
+    ASSERTION: Created object with imported values
+    ALGORITHM: 
+        missionName <- pMissionName
+        missionCode <- pMissionCode
+        destinationPlanet <- pDestinationPlanet
+        launchYear <- pLaunchYear
+        successRate <- pSuccessRate
+        manned <- pManned
+        astronauts <- pAstronauts
+
+    COPY CONSTRUCTOR
+    IMPORT: pMission (Mission)
+    EXPORT: none // Constructors never export
+    ASSERTION: Created a Copy of the IMPORTed object
+    ALGORITHM:
+        missionName <- pMission.getMissionName()
+        missionCode <- pMission.getMissionCode()
+        destinationPlanet <- pMission.getDestinationPlanet()
+        launchYear <- pMission.getLaunchYear()
+        successRate <- pMission.getSuccessRate()
+        manned <- pMission.getManned()
+        astronauts <- pAstronauts.getAstronauts()
+
+    DEFAULT CONSTRUCTOR
+    IMPORT: none //Default constructors don't import
+    EXPORT: none //Contructors never export
+    ASSERTION: Creates an object with the default values
+    ALGORITHM:
+        missionName <- "mission name"
+        missionCode <- "LO100"
+        destinationPlanet <- "Pluto"
+        launchYear <- 2025
+        successRate <- 87.0
+        manned <- true
+
+    ACCESSOR: getMissionName
+    IMPORT: none
+    EXPORT: missionName (String)
+    ASSERTION: Returned the name of mission
+    ALGORITHM:
+        EXPORT missionName
+
+    ACCESSOR: getMissionCode
+    IMPORT: none
+    EXPORT: missionCode (String)
+    ASSERTION: Returned the code of mission
+    ALGORITHM:
+        EXPORT missionCode
+
+    ACCESSOR: getDestinationPlanet
+    IMPORT: none
+    EXPORT: destinationPlanet (String)
+    ASSERTION: Returned the destination planet of mission
+    ALGORITHM:
+        EXPORT destinationPlanet
+
+    ACCESSOR: getLaunchYear
+    IMPORT: none
+    EXPORT: launchYear (int)
+    ASSERTION: Returned the launch year of mission
+    ALGORITHM:
+        EXPORT launchYear
+
+    ACCESSOR: getSuccessRate
+    IMPORT: none
+    EXPORT: successRate (double)
+    ASSERTION: Returned the success rate of mission
+    ALGORITHM:
+        EXPORT successRate
+
+    ACCESSOR: getManned
+    IMPORT: none
+    EXPORT: manned (boolean)
+    ASSERTION: Returned if the mission is manned
+    ALGORITHM:
+        EXPORT manned
+
+    ACCESSOR: getAstronauts
+    IMPORT: none
+    EXPORT: astronauts (Astronaut object array)
+    ASSERTION: Returned the astronauts of mission
+    ALGORITHM:
+        EXPORT astroanuts
+
+    MUTATOR: setMissionName
+    IMPORT: pMissionName (String)
+    EXPORT: none 
+    ASSERTION: State of missionName is updated to pMissionName value
+    ALGORITHM:
+        IF pMissionName NOT EQUAL "":
+            missionName <- pMissionName
+
+    MUTATOR: setMissionCode
+    IMPORT: pMissionCode (String)
+    EXPORT: none 
+    ASSERTION: State of missionCode is updated to pMissionCode value
+    ALGORITHM:
+        IF pMissionCode NOT EQUAL "":
+            missionCode <- pMissionCode
+    
+    MUTATOR: setDestinationPlanet
+    IMPORT: pDestinationPlanet (String)
+    EXPORT: none 
+    ASSERTION: State of destinationPlanet is updated to pDestinationPlanet value
+    ALGORITHM:
+        IF pDestinationPlanet NOT EQUAL "":
+            destinationPlanet <- pDestinationPlanet
+
+    MUTATOR: setLaunchYear
+    IMPORT: pLaunchYear (int)
+    EXPORT: none 
+    ASSERTION: State of launchYear is updated to pLaunchYear value
+    ALGORITHM:
+        IF pLaunchYear >= 1900 AND pLaunchYear <= 2100:
+            launchYear <- pLaunchYear
+
+    MUTATOR: setSuccessRate
+    IMPORT: pSuccessYear (double)
+    EXPORT: none 
+    ASSERTION: State of successRate is updated to pSuccessRate value
+    ALGORITHM:
+        IF pSuccessRate > 0.0 AND pSuccessRate < 100.0:
+            successRate <- pSuccessRate
+
+    MUTATOR: setManned
+    IMPORT: pManned (boolean)
+    EXPORT: none 
+    ASSERTION: State of manned is updated to pManned value
+    ALGORITHM:
+        IF pManned == true OR pManned == false:
+            manned <- pManned
+
+    MUTATOR: setAstronauts
+    IMPORT: pAstroanuts (object array)
+    EXPORT: none 
+    ASSERTION: State of astroanuts is updated to pAstroanuts value
+    ALGORITHM:
+        astroanuts = pAstroanuts
+
+    ACCESSOR: toString
+    IMPORT: none
+    EXPORT: theString (String)
+    ASSERTION: Returns a String representation of the object
+    ALGORITHM: 
+        missionString = "Mission name: " + missionName + "Mission Code: " + missionCode + "Destination Planet: " + destinationPlanet 
+                        + "Launch Year: " + launchYear + "Success rate: " + successRate + "Manned: " + manned
+
+    ACCESSOR: equals
+    IMPORT: inObject (Object)
+    EXPORT: isEqual (Boolean)
+    ASSERTION: Returns true if the two objects are equivalent
+    ALGORITHM:
+        isEqual = FALSE
+            IF inObject IS A Mission THEN
+            TRANSFORM inObject TO Mission NAMED inMission
+            IF missionsName EQUALS inMission.getMissionName() THEN
+                IF missionCode EQUALS inMission.getMissionCode() THEN
+                    IF destinationPlanet EQUALS inMission.getDestinationPlanet() THEN
+                        IF launchYear EQUALS inMission.getLaunchYear() THEN
+                            IF successRate EQUALS inMission.getSuccessRate() THEN
+                                IF manned EQUALS inMission.getManned() THEN                            
+                                    isEqual = TRUE
+    
+

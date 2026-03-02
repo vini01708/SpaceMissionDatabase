@@ -1,0 +1,137 @@
+CLASS Astronaut
+     CLASS FIELDS:
+          astroName (String)
+          astroRole (String)
+          astroAge (int)
+          nationality (String)
+
+    CONTRUCTOR with PARAMETERS
+    IMPORT: pAstroName (String), pAstroRole (String), pAstroAge (int), pNationality (String)
+    EXPORT: none // Contructors never export
+    ASSERTION: Created object with imported values
+    ALGORITHM: 
+        astroName <- pAstroName
+        astroRole <- pAstroRole
+        astroAge <- pAstroAge
+        nationality <- pNationality
+
+    COPY CONSTRUCTOR
+    IMPORT: pAstronaut (Astronaut)
+    EXPORT: none // Constructors never export
+    ASSERTION: Created a Copy of the IMPORTed object
+    ALGORITHM:
+        astroName <- pAstronaut.getAstroName()
+        astroRole <- pAstronaut.getAstroRole()
+        astroAge <- pAstronaut.getAstroAge()
+        nationality <- pAstronaut.getNationality()
+
+    DEFAULT CONSTRUCTOR
+    IMPORT: none //Default constructors don't import
+    EXPORT: none //Contructors never export
+    ASSERTION: Creates an object with the default values
+    ALGORITHM:
+        astroName <- "Firstname Lastname"
+        astroRole <- "Commander"
+        astroAge <- 55
+        nationality <- "India"
+
+    ACCESSOR: getAstroName
+    IMPORT: none
+    EXPORT: astroName (String)
+    ASSERTION: Returned the name of astronaut
+    ALGORITHM:
+        EXPORT astroName
+
+     ACCESSOR: getAstroRole
+    IMPORT: none
+    EXPORT: astroRole (String)
+    ASSERTION: Returned the role of astronaut
+    ALGORITHM:
+        EXPORT astroRole
+
+     ACCESSOR: getAstroAge
+    IMPORT: none
+    EXPORT: astroAge (int)
+    ASSERTION: Returned the age of astronaut
+    ALGORITHM:
+        EXPORT astroAge
+
+     ACCESSOR: getNationality
+    IMPORT: none
+    EXPORT: nationality (String)
+    ASSERTION: Returned the nationality of astronaut
+    ALGORITHM:
+        EXPORT nationality
+
+    MUTATOR: setAstroName
+    IMPORT: pAstroName (String)
+    EXPORT: none 
+    ASSERTION: State of astroName is updated to pAstroName value
+    ALGORITHM:
+        IF pAstroName NOT EQUAL "":
+            astroName <- pAstroName
+
+    MUTATOR: setAstroRole
+    IMPORT: pAstroRole (String)
+    EXPORT: none 
+    ASSERTION: State of astroRole is updated to pAstroRole value
+    ALGORITHM:
+        IF pAstroRole NOT EQUAL "":
+            astroRole <- pAstroRole
+
+    MUTATOR: setAstroAge
+    IMPORT: pAstroAge (int)
+    EXPORT: none 
+    ASSERTION: State of astroAge is updated to pAstroAge value
+    ALGORITHM:
+        IF pAstroAge > 0:
+            astroAge <- pAstroAge
+
+    MUTATOR: setNationality
+    IMPORT: pNationality (String)
+    EXPORT: none 
+    ASSERTION: State of nationality is updated to pNationality value
+    ALGORITHM:
+        IF pAstroName NOT EQUAL "":
+            nationality <- pNationality
+
+    ACCESSOR: toString
+    IMPORT: none
+    EXPORT: theString (String)
+    ASSERTION: Returns a String representation of the object
+    ALGORITHM: 
+        astronautString = "Astronaut name: " + pAstroName + "Role: " + pAstroRole
+                         "Age: " + pAstroAge + "Nationality: " + pNationality
+
+    ACCESSOR: equals
+    IMPORT: inObject (Object)
+    EXPORT: isEqual (Boolean)
+    ASSERTION: Returns true if the two objects are equivalent
+    ALGORITHM:
+        isEqual = FALSE
+            IF inObject IS AN Astronaut THEN
+            TRANSFORM inObject TO Astronaut NAMED inAstronaut
+            IF astroName EQUALS inAstronaut.getAstroName() THEN
+                IF astroRole EQUALS inAstronaut.getAstroRole() THEN
+                    IF astroAge EQUALS inAstronaut.getAstroAge() THEN
+                        IF nationality EQUALS inAstronaut.getNationality() THEN
+                            isEqual = TRUE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

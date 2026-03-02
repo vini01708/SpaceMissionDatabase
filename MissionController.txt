@@ -1,0 +1,544 @@
+BEGIN missionController
+    BEGIN MAIN:
+        option = -1;
+        arrayLength = 100
+        CREATE Mission array with LENGTH arrayLength
+        missionCount = 0
+        fileName <- "data.csv"
+        
+        missionCount = importFile(fileName, mission, missionCount, arrayLength)
+        DO
+            PRINT "=============================================================================="
+            PRINT "                  Welcome to Mission Command and Control                  "
+            PRINT " =============================================================================="
+		    PRINT "              Your options for this system are listed below"
+		    PRINT " 1) View all Missions"
+		    PRINT " 2) View all manned missions"
+		    PRINT " 3) View all unmanned missions"
+		    PRINT " 4) View a mission's astronauts"
+		    PRINT " 5) Add a new mission"
+		    PRINT " 6) Edit an existing mission"
+		    PRINT " 7) Summary of missions's(success rates average, highest, lowest)"
+		    PRINT " 8) List astronauts for a given nationality"
+		    PRINT " 0) Exit Mission Command and Control"
+            
+            option <- ASK USER INPUT " Please choose an option from above: "
+            IF 0 < option AND option > 8
+                PRINT " Vange. Please enter an option from valid range [0-9]."
+            ELSE IF option == 1
+                viewAllMissions(mission, missionsCount)
+            ELSE IF option == 2 
+                    viewMannedMissions(mission, missionsCount) 
+            ELSE IF option == 3
+                viewUnmannedMissions(mission, missionsCount)
+            ELSE IF option == 4
+                IF missionCount == 0
+                    PRINT " No missions have been imported. "
+                ELSE
+                    searchCode <- ASK USER INPUT " Enter missions code to view mission astronauts"
+                    viewMissionAstronauts(mission, missionCount, searchCode)
+                ELSE IF option == 5
+                    IF missionCount == 0
+                        PRINT " No missions have been imported."
+                    ELSE
+                        missionCount = addNewMission(fileName, sc, mission, missionCount, arrayLength)
+                    END IF
+                END IF
+                ELSE IF option == 6
+                        editMissionDetails <- ASK USER INPUT " Enter mission code to edit its details: " //come back to this one
+                ELSE IF option == 7
+                    viewMissionAverage(mission, missionsCount)
+                    viewMissionRange(mission, missionsCount)
+                ELSE IF option == 8
+                    IF missionCount == 0
+                        PRINT " No missions have been imported."
+                    ELSE
+                        searchNationality <- ASK USER INPUT " Enter nationality to view astronauts: "
+                        IF searchNationality EQUALS null OR searchNationality EQUALS " " //check
+                            PRINT " No valid input given. Quitting program."
+                            viewAstronautsByNationality(mission, missionCount, searchNationality)
+                        END IF
+                    END IF
+                ELSE IF option == 0
+                    PRINT "Exiting program"
+            END IF
+        WHILE option NOT EQUAL 0 
+        END DO WHILE
+    END MAIN
+
+    METHOD: importFile 
+    IMPORT: fileName, missions, missionCount, arrayLength
+    EXPORT: newMissionCount
+    ALGORITHM:
+        newMissionCount = pMissionCount;
+        
+            fileStream = OPENFILE fileName
+            READ line FROM fileName
+    
+            WHILE line NOT EQUAL null //not end of file
+                IF newMissionCount < arrayLength
+                    CREATE components array and SPLIT each element by ","
+                    IF LENGTH of components EQUALS 7 OR LENGTH of components EQUALS 6
+                            missionName = components of INDEX 0
+                            missionCode = components of INDEX 1
+                            destinationPlanet = components of INDEX 2
+                            launchYear = components of INDEX 3
+                            successRate = components of INDEX 4
+                            manned = components of INDEX 5
+                            CREATE astronauts array with LENGTH 5
+
+                            IF NOT manned
+                                demo = ""
+                                astronauts = null
+                            END IF
+                            IF manned
+                                demo = components of INDEX 6
+                                astroCount = 0
+                                CREATE astros array and SPLIT each element at "|"
+                                maxAstros = LENGTH of astros
+                                    FOR i = 0 TO maxAstros AND i < LENGTH of astronauts CHANGEBY 1
+                                        CREATE eachAstro array and SPLIT each element at ":"
+                                        IF LENGTH of eachAstro EQUALS 4
+                                            astroName = eachAstro of INDEX 0
+                                            String astroRole = eachAstro of INDEX 1
+                                            astroAge = eachAstro of INDEX 2
+                                            nationality = eachAstro of INDEX 3
+
+                                            IF astronName AND astroRole AND nationality NOT EQUALS "" AND astroAge > 0
+                                                astronauts of INDEX astroCount = CREATE new Astronaut array with elements(astroName, astroRole, astroAge, nationality)
+                                                astroCount + 1
+                                            END IF
+                                        ELSE
+                                        PRINT "Invalid astronauts" + line
+                                        END IF
+                                    END FOR
+                        END IF
+                            CREATE new Mission array with elements(missionName, missionCode, destinationPlanet, launchYear, successRate, manned, astronauts)
+                            IF isValidMission(mission)
+                                missions of INDEX newMissionCount = the mission array
+                                newMissionCount = newMissionCount + 1;
+                            ELSE
+                                PRINT "Invalid mission data: " + line
+                            END IF
+                        END IF 
+                    END IF                   
+                ELSE
+                    PRINT "Array capactity exceeded. Only 100 missions can be stored in this file."
+                END IF
+
+                READLINE from fileName
+            END WHILE
+            CLOSEFILE fileName
+        RETURN newMissionCount
+    END importFile
+
+    METHOD: isValidMission
+    IMPORT: missions (object array)
+    EXPORT: valid
+    ALGORITHM:
+        valid = true
+        IF getMissionName of missions EQUAL ""
+            valid = false
+        END IF
+        IF getMissionCode of missions EQUAL ""
+            valid = false
+        END IF
+        IF getDestinationPlanet of missions EQUAL ""
+            valid = false;
+        END IF
+        IF getLaunchYear of missions < 1900 OR getLaunchYear of missions > 2100
+            valid = false;
+        END IF
+        IF getSuccessRate of missions < 0.0 OR getSuccessRate of missions > 100.0
+            valid = false;
+        END IF
+        RETURN valid
+    END isValidMission
+
+    METHOD: viewAllMissions
+    IMPORT: missions, missionCount
+    EXPORT: none
+    ALGORITHM:
+        IF missionCount == 0
+            PRINT " No missions have been imported."
+        ELSE
+            i = 0
+            WHILE i < missionCount
+                CREATE Mission object array mission = missions of INDEX i
+                PRINT toString of mission (missions object array)
+                CREATE Astronaut object array missionAstro = getAstronauts of mission
+                printAstronauts(missionAstro)      
+                i = i + 1
+            END WHILE
+        END IF
+    END viewAllMissions
+
+    METHOD: printAstronauts
+    IMPORT: missionAstro 
+    EXPORT: none
+    ALGORITHM:
+    public static void printAstronauts(Astronaut[] pMissionAstro)
+        IF missionAstro NOT EQUAL null
+            FOR j = 0 TO LENGTH of missionsAstro array CHANGEBY 1
+                IF missionAstro of INDEX j NOT EQUAL null
+                    PRINT " Astronaut name:" + getAstroName of missionAstro array with INDEX j
+                    RPINT " Role:" + getAstroRole of missionAstro array with INDEX j
+                    PRINT " Age:" + getAstroAge of missionAstro array with INDEX j
+                    PRINT " Nationality:" + getNationality of missionAstro array with INDEX j
+                END IF
+            END FOR
+        END IF
+    END printAstronauts
+
+    METHOD: viewMannedMissions
+    IMPORT: missions, missionCount
+    EXPORT: none
+    ALGORITHM: 
+        IF missionCount == 0
+            PRINT " No missions have been imported."
+        ELSE
+            i = 0;
+            WHILE i < missionCount
+
+                CREATE Mission object array mission = missions of INDEX i
+                manned = getManned of missions array (boolean)
+                IF manned 
+                    PRINT toString of mission (missions object array)
+                    CREATE Astronaut object array missionAstro = getAstronauts of mission
+                    printAstronauts(missionAstro)    
+                END IF
+                i = i + 1
+            END WHILE
+        END IF
+    END viewMannedMissions
+
+    METHOD: viewUnmannedMissions
+    IMPORT: missions, missionCount
+    EXPORT: none
+    ALGORITHM: 
+        IF missionCount == 0
+            PRINT " No missions have been imported."
+        ELSE
+            i = 0;
+            WHILE i < missionCount
+                CREATE Mission object array mission = missions of INDEX i
+                manned = getManned of missions array (boolean)
+                IF NOT manned 
+                    PRINT toString of mission (missions object array)
+                END IF
+                i = i + 1
+            END WHILE
+        END IF
+    END viewUNmannedMissions
+
+    METHOD: viewMissionsAverage 
+    IMPORT: missions, missionCount
+    EXPORT: none
+    ALGORITHM:
+        IF missionCount == 0
+            PRINT " No missions have been imported."
+        ELSE
+            sum = 0;
+            i = 0;
+            WHILE i < missionCount
+                CREATE Mission object array mission = missions of INDEX i
+                sum = getSuccessRate of of missions array + sum;
+                i = i + 1;
+            END WHILE
+            avg = sum / missionCount;
+            PRINT " Average success rate of all missions: " + avg + "%"
+        END IF
+    END viewMissionAverage
+
+    METHOD: viewMissionRange 
+    IMPORT: missions, missionCount
+    EXPORT: none
+    ALGORITHM:
+        IF missionCount NOT EQUAL 0
+            CREATE sortArray of LENGTH missionCount
+            i = 0
+            WHILE i < missionCount
+                CREATE Mission object array mission = missions of INDEX i
+                sortArray of INDEX i = getSuccessRate of missions array
+                i = i + 1
+            END WHILE
+            FOR pass = 0 TO (missionCount - 1) -1 CHANGEBY 1
+                FOR j = 0 TO (missionCount - 1 - pass) - 1 CHANGEBY 1
+                    IF sortArray of INDEX j > sortArray of INDEX j + 1
+                        temp = sortArray of INDEX j
+                        sortArray of INDEX j = sortArray of INDEX j + 1
+                        sortArray of INDEX j + 1 = temp
+                    END IF
+                END FOR
+            END FOR
+            PRINT " Order of success rates: "
+            FOR j = 0 TO pMissionCount CHANGEBY 1
+                PRINT " " + sortArray of INDEX i
+            END FOR
+            PRINT " Highest success rate: " + sortArray of INDEX pMissionCount - 1
+            PRINT " Lowest success rate: " + sortArray of INDEX 0
+        END IF
+    END viewMissionRange
+
+    METHOD: viewMissionAstronauts 
+    IMPORT: missions, missionCount, searchCode
+    EXPORT: none
+    ALGORITHM:
+        canView = false   
+        i = 0
+        WHILE i < pMissionCount
+            CREATE Mission object array mission = missions of INDEX i
+            actualMissionCode = getMissionCode of missions array
+            manned = getManned of missions array
+            IF manned AND searchCode EQUALS actualMissionCode
+                CREATE Astronaut object array missionAstro = getAstronauts of mission
+                printAstronauts(missionAstro)
+                canView = true
+            END IF
+            i = i + 1;            
+        END WHILE
+        IF NOT canView
+            PRINT " No match found. Mission is not under the list of manned missions."
+        END IF
+    END viewMissionAstronauts
+
+    METHOD: viewAstronautsByNationality
+    IMPORT: missions, missionCount, searchNationality
+    EXPORT: none
+    ALGORITHM:
+        found = false
+        i = 0
+        WHILE i < pMissionCount
+            CREATE Mission object array mission = missions of INDEX i
+            IF getAstronautsof mission NOT EQUAL null
+                CREATE Astronaut object array missionAstro = getAstronauts of mission
+                IF missionAstro NOT EQUAL null
+                    FOR j = 0 TO LENGTH of missionAstro CHANGEBY 1
+                        IF missionAstro of INDEX j NOT EQUAL null AND getNationality of missionAstro of INDEX j NOT EQUAL null
+                            astroForNationality = getNationality of missionAstro of INDEX j
+                            IF missionAstro of INDEX j NOT EQUAL null AND searchNationality EQUALS astroForNationality
+                                PRINT " Astronaut name:" + getAstroName of missionAstro of INDEX j
+                                PRINT " Role:" + getAstroRole of missionAstro of INDEX j
+                                PRINT " Age:" + getAstroAge of missionAstro of INDEX j
+                                PRINT " Nationality: " + getNationality of missionAstro of INDEX j
+                                found = true
+                            END IF
+                        END IF
+                    END FOR
+                END FOR
+            END IF
+            i = i + 1;            
+        END WHILE
+        IF NOT found
+            PRINT " No astronauts are from such nationality."
+        END IF
+    END viewAstronautsByNationality
+
+    METHOD: addNewMission
+    IMPORT: fileName, mission, missionCount, arrayLength
+    EXPORT: importedMissionCount
+    ALGORITHM:
+        fStream = OPEN FILE
+        pw = FILE WRITER
+        importedMissionCount = pMissionCount
+            
+            IF importedMissionCount < arrayLength
+                boolean manned = false;
+                boolean astroCorrect = true;
+                CREATE astronauts array with LENGTH 5          
+                DO  
+                    importMissionName <- ASK USER PROMPT " Mission name: "
+                    IF importMissionName NOT EQUAL " "
+                        PRINT " Invalid mission name. Please try again."
+                    ELSE
+                        missionName = importMissionName
+                        inputSelected = true
+                    END IF
+                WHILE NOT inputSelected
+                END DO WHILE
+
+                DO
+                    importMissionCode <- ASK USER PROMPT "\n Mission code: "
+                    IF importMissionCode NOT EQUAL " "
+                        PRINT " Invalid mission code. Please try again."
+                    ELSE
+                        missionCode = importMissionCode
+                        inputSelected = false
+                    END IF
+                WHILE inputSelected
+                END DO WHILE
+
+                DO
+                    importDestinationPlanet <- ASK USER PROMPT " Destination planet: "
+                    IF importDestinationPlanet NOT EQUAL " "
+                        PRINT " Invalid destination planet. Please try again."
+                    ELSE
+                        destinationPlanet = importDestinationPlanet
+                        inputSelected = true
+                    END IF
+                WHILE NOT inputSelected
+                END DO WHILE
+
+                DO
+                    importLaunchYear <- ASK USER PROMPT " Launch year: "
+                        IF importLaunchYear >= 1900 AND importLaunchYear <= 2100
+                            launchYear = importLaunchYear
+                            inputSelected = false
+                        ELSE
+                            PRINT " Launch year not in range. Please enter a number in range [1900-2100]"
+                        END IF
+                WHILE inputSelected
+                END DO WHILE
+                
+                DO
+                    importSuccessRate <- ASK USER PROMPT "\n Success rate: "
+                    IF importSuccessRate >= 0.0 AND importSuccessRate <= 100.0
+                        successRate = importSuccessRate
+                        inputSelected = true
+                    ELSE
+                        PRINT " Success rate is not in range. Please enter a number between [0-100]"
+                    END IF
+                WHILE NOT inputSelected
+
+                inputSelected = false
+                DO 
+                    importManned <- ASK USER PROMPT " Manned mission[true/false]: "
+                    IF NOT inputSelected AND (importManned EQUALS "true" OR importManned EQUALS "yes")
+                        inputSelected = true
+                        manned = true
+                        IF manned
+                            DO 
+                                numAstros <- ASK USER PROMPT " Enter the number of astronauts[1-5]: "
+                                IF umAstros >= 1 AND numAstros <= 5
+                                    astroCorrect = false
+                                    FOR i = 0 TO numAstros CHANGEBY 1
+                                        DO
+                                            importAstroName <- ASK USER PROMPT "\n Astronaut name: "
+                                            IF importAstroName EQUALS " "
+                                                PRINT " Enter valid astronaut name. It cannot be empty."
+                                            ELSE
+                                                astroName = importAstroName
+                                                astroCorrect = true
+                                            END IF
+                                        WHILE NOT astroCorrect
+                                        END DO WHILE
+
+                                        DO 
+                                            importAstroRole <- ASK USER PROMPT "\n Role: "
+                                            IF importAstroRole EQUALS " "
+                                                PRINT " Enter valid astronaut role. It cannot be empty."
+                                            ELSE
+                                                astroRole = importAstroRole
+                                                astroCorrect = false
+                                            END IF
+                                        WHILE astroCorrect
+
+                                        DO    
+                                            importAstroAge <- ASK USER PROMPT "\n Age: "
+                                            IF importAstroAge > 0
+                                                astroAge = importAstroAge
+                                                astroCorrect = true
+                                            ELSE
+                                                PRINT " Enter valid astronaut age, greater than 0."
+                                            END IF
+                                        WHILE NOT astroCorrect
+                                        END DO WHILE 
+
+                                        DO
+                                            importNationality <- ASK USER PROMPT " Nationality: "
+                                            IF importNationality EQUALS " "
+                                                PRINT " Enter valid astronaut nationality. It cannot be empty."
+                                            ELSE
+                                                nationality = importNationality
+                                                astroCorrect = false
+                                            END IF
+                                        WHILE astroCorrect
+                                        END WHILE
+                                        astronauts of INDEX i = CREATE new Astronaut array with elements(astroName, astroRole, astroAge, nationality)
+                                    END FOR
+                                END IF 
+                                IF numAstros < 1
+                                    PRINT " A manned mission cannot contain no astronauts."
+                                END IF
+                                IF numAstros > 5
+                                    PRINT " A mission can only contain up to 5 astronauts. Try again."
+                                END IF
+                            WHILE astroCorrect
+                        END IF
+                    END IF
+                    ELSE IF importManned EQUALS "False" OR importManned EQUALS "No"
+                        manned = false
+                        astronauts = null
+                        inputSelected = true
+                    ELSE
+                        PRINT " Incorrect input. Please enter true or false."
+                    END IF
+                WHILE NOT inputSelected
+                
+                CREATE new Mission array with elements(missionName, missionCode, destinationPlanet, launchYear, successRate, manned, astronauts)
+                FOR i = 0 TO missionCount CHANGEBY 1
+                    IF mission of INDEX i NOT EQUAL null AND mission of INDEX i EQUALS added mission
+                        inputSelected = false
+                    END IF
+                END FOR
+                IF NOT inputSelected
+                    PRINT " Mission already exists. Duplicate mission cannot be imported."
+                ELSE
+                    mission of INDEX importedMissionCount = mission
+                    importedMissionCount + 1;
+
+                    WRITE "missionName + "," + missionCode + "," + destinationPlanet + "," + launchYear + "," + successRate + "," + manned + ","
+                    IF manned AND astronauts NOT EQUAL null
+                        firstAstro = true
+                        FOR i = 0 TO LENGTH of astronauts CHANGEBY 1
+                            IF astronauts of INDEX i NOT EQUAL null
+                                IF NOT firstAstro
+                                    WRITE "|"
+                                END IF
+                                WRITE "getAstroName of astronauts of INDEX i + ":" + getAstroRole of astronauts of INDEX i + ":" + getAstroAge of astronauts of INDEX i + ":" + getNationality of astronauts of INDEX i
+                                firstAstro = false
+                            END IF
+                        END FOR
+                    END IF
+                    WRITE TO FILE
+                    PRINT " Mission imported successfully."
+                    CLOSE WRITER TO FILE
+                END IF
+            ELSE
+                " Mission storage capacity exceeded. No more missions can be added. "
+            END IF
+        RETURN importedMissionCount
+    END addNewMission
+
+    METHOD: editMissionDetails
+    IMPORT: fileName, mission, missionCount, 
+    EXPORT: none
+    ALGORITHM:
+
+
+    METHOD: saveToFile
+    IMPORT: fileName, mission, missionCount
+    EXPORT: none
+    ALGORITHM:
+        int j = 0
+        fStream = OPENFILE output stream
+        pw = CREATE new WRITER
+        CREATE array of astronauts = getAstronauts of mission of INDEX j
+        FOR j = 0 TO < pMissionCount CHANGEBY 1
+            WRITE getMissionName of mission of INDEX j + "," + getMissionCode of mission of INDEX j + "," + getDestinationPlanet of mission of INDEX j + "," + getLaunchYear of mission of INDEX j + "," + getSuccessRate of mission of INDEX j + "," + getManned of mission of INDEX j + ","
+            IF getManned of mission of INDEX j
+                firstAstro = true
+                FOR k = 0 TO k < length of astronauts CHANGEBY 1
+                    IF astronauts of INDEX k NOT EQUAL null
+                        IF NOT firstAstro
+                            WRITE "|"
+                        WRITE getAstroName of astronauts of INDEX k + ":" + getAstroROle of astronauts of INDEX k + ":" + getAstroAge of astronauts of INDEX k + ":" + getNationality of astronauts of INDEX k
+                        firstAstro = false
+                    END IF
+                END FOR
+            END IF
+            WRITE LINE TO FILE //prints all the fields of the line*/
+        END FOR
+        CLOSEFILE WRITER
+    END saveToFile
+END
